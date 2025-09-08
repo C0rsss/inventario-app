@@ -25,7 +25,7 @@ const CategoriaProvider = ({children}) => {
     const { db } = state;
 
     let api = helpHttp();
-    let url = REACT_APP_API_URL+"categoria";
+    let url = REACT_APP_API_URL+"api/categoria";
 
     useEffect(() => {
         fetchData();
@@ -41,7 +41,9 @@ const CategoriaProvider = ({children}) => {
         setLoading(true);
          api.get(url).then((res) => {
             if(!res.err){
-                dispatch({ type: TYPES.READ_ALL_DATA, payload: res.data });
+                // La nueva API devuelve { mensaje, status, data: [...] }
+                const data = res.data || [];
+                dispatch({ type: TYPES.READ_ALL_DATA, payload: data });
             }else{
                 dispatch({ type: TYPES.NO_DATA });
             }
@@ -51,9 +53,11 @@ const CategoriaProvider = ({children}) => {
 
     const fetchDataDetail = () => {
         setLoading(true);
-        url = url+"/"+toUpdate;
-        api.get(url).then((res) => {
-            setDetail(res.data);
+        let detailUrl = url+"/"+toUpdate;
+        api.get(detailUrl).then((res) => {
+            if(!res.err && res.data){
+                setDetail(res.data);
+            }
             setLoading(false);
         });
     };

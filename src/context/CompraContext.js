@@ -32,7 +32,7 @@ const CompraProvider = ({children}) => {
     const { db } = state;
 
     let api = helpHttp();
-    let url = REACT_APP_API_URL+"compra";
+    let url = REACT_APP_API_URL+"api/compra";
 
     useEffect(() => {
         fetchData();
@@ -50,7 +50,9 @@ const CompraProvider = ({children}) => {
         setLoading(true);
          api.get(url).then((res) => {
             if(!res.err){
-                dispatch({ type: TYPES.READ_ALL_DATA, payload: res.data });
+                // La nueva API devuelve { mensaje, status, data: [...] }
+                const data = res.data || [];
+                dispatch({ type: TYPES.READ_ALL_DATA, payload: data });
             }else{
                 dispatch({ type: TYPES.NO_DATA });
             }
@@ -60,35 +62,42 @@ const CompraProvider = ({children}) => {
 
     const fetchDataDetail = () => {
         setLoading(true);
-        url = url+"/"+toUpdate;
-        api.get(url).then((res) => {
-            res.data.proveedor = res.data.proveedor.id;
-            setDetail(res.data);
-            setArticulosCompra(res.data.detalles);
-            setArticulosCompraEnviar(res.data.detalles);
+        let detailUrl = url+"/"+toUpdate;
+        api.get(detailUrl).then((res) => {
+            if(!res.err && res.data){
+                const data = res.data;
+                data.proveedor = data.proveedor.id;
+                setDetail(data);
+                setArticulosCompra(data.detalles || []);
+                setArticulosCompraEnviar(data.detalles || []);
+            }
             setLoading(false);
         });
     };
 
     const fetchDataProveedores = () => {
-        let urlFetch = REACT_APP_API_URL+"proveedor";
+        let urlFetch = REACT_APP_API_URL+"api/proveedor";
         api.get(urlFetch).then((res) => {
-            var data = res.data.map(function (obj) {
-                obj.text = obj.text || obj.nombre;
-                return obj;
-            });
-            setProveedores(data);
+            if(!res.err && res.data){
+                var data = res.data.map(function (obj) {
+                    obj.text = obj.text || obj.nombre;
+                    return obj;
+                });
+                setProveedores(data);
+            }
         });
     };
 
     const fetchDataArticulos = () => {
-        let urlFetch = REACT_APP_API_URL+"articulo";
+        let urlFetch = REACT_APP_API_URL+"api/articulo";
         api.get(urlFetch).then((res) => {
-            var data = res.data.map(function (obj) {
-                obj.text = obj.text || obj.nombre;
-                return obj;
-            });
-            setArticulos(data);
+            if(!res.err && res.data){
+                var data = res.data.map(function (obj) {
+                    obj.text = obj.text || obj.nombre;
+                    return obj;
+                });
+                setArticulos(data);
+            }
         });
     };
 

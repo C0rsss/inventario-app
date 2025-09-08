@@ -21,6 +21,7 @@ export const validationsForm = (form) => {
     }
 
     if (!form.cantidad) {
+        
         errores.cantidad = "Please the field is required.";
     } else if (!regexText40.test(form.cantidad)) {
         errores.cantidad = "The field accepts up to 40 characters.";

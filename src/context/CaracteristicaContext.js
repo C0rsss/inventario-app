@@ -25,7 +25,7 @@ const CaracteristicaProvider = ({children}) => {
     const { db } = state;
 
     let api = helpHttp();
-    let url = REACT_APP_API_URL+"caracteristica";
+    let url = REACT_APP_API_URL+"api/caracteristica";
 
     useEffect(() => {
         fetchData();
@@ -42,8 +42,10 @@ const CaracteristicaProvider = ({children}) => {
          api.get(url).then((res) => {
             console.log('Respuesta de características:', res);
             if(!res.err){
-                dispatch({ type: TYPES.READ_ALL_DATA, payload: res.data });
-                console.log('Características cargadas:', res.data);
+                // La nueva API devuelve { mensaje, status, data: [...] }
+                const data = res.data || [];
+                dispatch({ type: TYPES.READ_ALL_DATA, payload: data });
+                console.log('Características cargadas:', data);
             }else{
                 dispatch({ type: TYPES.NO_DATA });
                 console.log('Error al cargar características:', res);
@@ -54,9 +56,11 @@ const CaracteristicaProvider = ({children}) => {
 
     const fetchDataDetail = () => {
         setLoading(true);
-        url = url+"/"+toUpdate;
-        api.get(url).then((res) => {
-            setDetail(res.data);
+        let detailUrl = url+"/"+toUpdate;
+        api.get(detailUrl).then((res) => {
+            if(!res.err && res.data){
+                setDetail(res.data);
+            }
             setLoading(false);
         });
     };

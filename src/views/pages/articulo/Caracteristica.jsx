@@ -5,6 +5,7 @@ import { Button, Col, Form, FormGroup, Input, Modal, Row, Table, UncontrolledToo
 
 const initialForm = {
     caracteristica: "",
+    valor: "",
 };
 
 function CaracteristicaModal() {
@@ -37,7 +38,7 @@ function CaracteristicaModal() {
         console.log('Caracteristicas disponibles:', caracteristicas);
         console.log('Caracteristicas articulo actuales:', caracteristicasArticulo);
         
-        if(form.caracteristica && form.caracteristica !== ""){
+        if(form.caracteristica && form.caracteristica !== "" && form.valor && form.valor !== ""){
             // Verificar si la característica ya está agregada
             const yaExiste = caracteristicasArticulo.some(item => 
                 String(item.caracteristica) === String(form.caracteristica)
@@ -55,6 +56,7 @@ function CaracteristicaModal() {
                     const nuevaCaracteristica = {
                         caracteristica: form.caracteristica,
                         caracteristica_text: caracteristicaSeleccionada.text || caracteristicaSeleccionada.descripcion || 'Sin nombre',
+                        valor: form.valor,
                         id: Date.now() // ID temporal para la lista
                     };
                     console.log('Nueva caracteristica a agregar:', nuevaCaracteristica);
@@ -75,8 +77,8 @@ function CaracteristicaModal() {
                 alert('Esta característica ya ha sido agregada');
             }
         } else {
-            console.log('No se seleccionó característica');
-            alert('Por favor seleccione una característica');
+            console.log('Faltan datos');
+            alert('Seleccione una característica y diligencie el valor');
         }
     }
 
@@ -142,6 +144,27 @@ function CaracteristicaModal() {
                                 </FormGroup>
                             </Col>
                         </Row>
+                        <Row>
+                            <Col lg="12">
+                                <FormGroup>
+                                    <label
+                                    className="form-control-label"
+                                    htmlFor="input-valor"
+                                    >
+                                    Valor <span className="text-danger">*</span>
+                                    </label>
+                                    <Input 
+                                        className="form-control"
+                                        id="input-valor"
+                                        type="text"
+                                        name="valor"
+                                        value={form.valor}
+                                        onChange={handleChange}
+                                        placeholder="Ingrese el valor de la característica"
+                                    />
+                                </FormGroup>
+                            </Col>
+                        </Row>
                         
                         {/* Tabla de características seleccionadas */}
                         <Row>
@@ -151,6 +174,7 @@ function CaracteristicaModal() {
                                     <thead className="thead-light">
                                         <tr>
                                             <th>Característica</th>
+                                            <th>Valor</th>
                                             <th>Acciones</th>
                                         </tr>
                                     </thead>
@@ -159,6 +183,7 @@ function CaracteristicaModal() {
                                             caracteristicasArticulo.map((item, index) => (
                                                 <tr key={index}>
                                                     <td>{item.caracteristica_text}</td>
+                                                    <td>{item.valor}</td>
                                                     <td className="table-actions">
                                                         <a 
                                                             className="btn-round btn-icon btn btn-danger btn-sm"
@@ -175,7 +200,7 @@ function CaracteristicaModal() {
                                             ))
                                         ) : (
                                             <tr>
-                                                <td colSpan="2" className="text-center text-muted">
+                                                <td colSpan="3" className="text-center text-muted">
                                                     No hay características seleccionadas
                                                 </td>
                                             </tr>

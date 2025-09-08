@@ -111,3 +111,4 @@ function TestCaracteristicas() {
 }
 
 export default TestCaracteristicas;
+

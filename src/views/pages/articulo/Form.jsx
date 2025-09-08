@@ -21,6 +21,7 @@ const Formulario = ( ) => {
     const { 
         detail:data, updateData, saveData, setModule, module, setToDetail,setDetail, 
         setToUpdate, categorias, caracteristicasArticulo, setCaracteristicasArticulo,
+        deleteCaracteristicaArticulo,
         setVerModalCaracteristica
     } = useContext(ArticuloContext);
 
@@ -251,6 +252,7 @@ const Formulario = ( ) => {
                                     <thead className="thead-light">
                                     <tr>
                                         <th>Característica</th>
+                                        <th>Valor</th>
                                         <th>Acciones</th>
                                     </tr>
                                     </thead>
@@ -259,12 +261,13 @@ const Formulario = ( ) => {
                                             caracteristicasArticulo.map((item,index) => (
                                                 <tr key={index}>
                                                     <td>{item.caracteristica_text}</td>
+                                                    <td>{item.valor}</td>
                                                     <td className="table-actions">
                                                         <a 
                                                             className="btn-round btn-icon btn btn-danger btn-sm"
                                                             onClick={e => {
                                                                 if(window.confirm('¿Estás seguro de que quieres eliminar esta característica?')){
-                                                                    setCaracteristicasArticulo(caracteristicasArticulo.filter(c => c.id !== item.id));
+                                                                    deleteCaracteristicaArticulo(item.id);
                                                                 }
                                                             }} 
                                                             id={`tooltip-${index}`}
@@ -279,7 +282,7 @@ const Formulario = ( ) => {
                                             ))
                                         ):(
                                             <tr>
-                                                <td colSpan="2">
+                                                <td colSpan="3">
                                             <Alert color="secondary" className="m-2">
                                                 No hay información para mostrar en esta sección de <strong>Características!</strong>
                                             </Alert>

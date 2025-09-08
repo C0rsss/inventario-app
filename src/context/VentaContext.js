@@ -32,7 +32,7 @@ const VentaProvider = ({children}) => {
     const { db } = state;
 
     let api = helpHttp();
-    let url = REACT_APP_API_URL+"venta";
+    let url = REACT_APP_API_URL+"api/venta";
 
     useEffect(() => {
         fetchData();
@@ -50,7 +50,9 @@ const VentaProvider = ({children}) => {
         setLoading(true);
          api.get(url).then((res) => {
             if(!res.err){
-                dispatch({ type: TYPES.READ_ALL_DATA, payload: res.data });
+                // La nueva API devuelve { mensaje, status, data: [...] }
+                const data = res.data || [];
+                dispatch({ type: TYPES.READ_ALL_DATA, payload: data });
             }else{
                 dispatch({ type: TYPES.NO_DATA });
             }
@@ -62,33 +64,40 @@ const VentaProvider = ({children}) => {
         setLoading(true);
         let urlDetail = url+"/"+toUpdate;
         api.get(urlDetail).then((res) => {
-            res.data.cliente = res.data.cliente.id;
-            setDetail(res.data);
-            setArticulosVenta(res.data.detalles);
-            setArticulosVentaEnviar(res.data.detalles);
+            if(!res.err && res.data){
+                const data = res.data;
+                data.cliente = data.cliente.id;
+                setDetail(data);
+                setArticulosVenta(data.detalles || []);
+                setArticulosVentaEnviar(data.detalles || []);
+            }
             setLoading(false);
         });
     };
 
     const fetchDataClientes = () => {
-        let urlFetch = REACT_APP_API_URL+"cliente";
+        let urlFetch = REACT_APP_API_URL+"api/cliente";
         api.get(urlFetch).then((res) => {
-            var data = res.data.map(function (obj) {
-                obj.text = obj.text || obj.nombre;
-                return obj;
-            });
-            setClientes(data);
+            if(!res.err && res.data){
+                var data = res.data.map(function (obj) {
+                    obj.text = obj.text || obj.nombre;
+                    return obj;
+                });
+                setClientes(data);
+            }
         });
     };
 
     const fetchDataArticulos = () => {
-        let urlFetch = REACT_APP_API_URL+"articulo";
+        let urlFetch = REACT_APP_API_URL+"api/articulo";
         api.get(urlFetch).then((res) => {
-            var data = res.data.map(function (obj) {
-                obj.text = obj.text || obj.nombre;
-                return obj;
-            });
-            setArticulos(data);
+            if(!res.err && res.data){
+                var data = res.data.map(function (obj) {
+                    obj.text = obj.text || obj.nombre;
+                    return obj;
+                });
+                setArticulos(data);
+            }
         });
     };
 
